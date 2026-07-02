@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Homigo — Booking confirmed</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<style>
+  .conf-wrap { display:flex; flex-direction:column; align-items:center; text-align:center; padding-top:50px; }
+  .check-circle {
+    width:84px; height:84px; border-radius:50%; background:var(--pine-tint); color:var(--pine);
+    display:flex; align-items:center; justify-content:center; font-size:40px; margin-bottom:20px;
+    animation: pop .5s cubic-bezier(.25,1.6,.4,1);
+  }
+  @keyframes pop { 0% { transform:scale(0); } 80% { transform:scale(1.08); } 100% { transform:scale(1); } }
+  .conf-wrap h2 { margin: 0 0 6px; }
+  .conf-wrap p { color:var(--ink-soft); font-size:13.5px; margin:0 0 24px; }
+  .pro-card { display:flex; align-items:center; gap:12px; width:100%; text-align:left; }
+  .pro-card img { width:52px;height:52px;border-radius:50%;object-fit:cover; }
+  .pro-card .n { font-weight:700; font-size:14px; }
+  .pro-card .r { font-size:12px; color:var(--ink-soft); }
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="frame">
+    <div class="screen" id="screen">
+      <div class="statusbar"><span>9:41</span><span>●●●● 5G 100%</span></div>
+      <div class="page">
+        <div class="conf-wrap">
+          <div class="check-circle">✓</div>
+          <h2 class="h-display">Booking confirmed</h2>
+          <p id="bookingMeta">Booking ID</p>
+
+          <div class="card pro-card" style="margin-bottom:14px;">
+            <img id="proImg" src="">
+            <div>
+              <div class="n" id="proName"></div>
+              <div class="r" id="proSlot"></div>
+            </div>
+          </div>
+
+          <div class="card" style="width:100%;text-align:left;margin-bottom:24px;">
+            <div style="font-weight:700;font-size:13.5px;margin-bottom:8px;">What happens next</div>
+            <div style="font-size:12.5px;color:var(--ink-soft);line-height:1.7;">
+              We'll notify you as soon as your professional is on the way, with live status updates right in the Bookings tab.
+            </div>
+          </div>
+
+          <a href="bookings.html" class="btn btn-primary btn-block" style="margin-bottom:10px;">Track booking</a>
+          <a href="index.html" class="btn btn-ghost btn-block">Back to home</a>
+        </div>
+      </div>
+      <nav class="bottom-nav">
+        <a class="nav-item" href="index.html"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5 12 3l9 6.5V20a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9.5z"/><path d="M9 21V12h6v9"/></svg></span>Home</a>
+        <a class="nav-item" href="cart.html" style="position:relative"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h12l-1.2 12H7.2L6 7z"/><path d="M9 7V5a3 3 0 0 1 6 0v2"/></svg></span>Cart
+          <span class="badge nav-cart-badge" style="display:none">0</span>
+        </a>
+        <a class="nav-item active" href="bookings.html"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 11h18"/></svg></span>Bookings</a>
+        <a class="nav-item" href="profile.html"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M5 20a7 7 0 0 1 14 0"/></svg></span>Profile</a>
+      </nav>
+    </div>
+  </div>
+</div>
+
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+<script>
+  const id = new URLSearchParams(location.search).get("id");
+  const b = Bookings.get().find(x => x.id === id) || Bookings.get()[0];
+  document.getElementById("bookingMeta").textContent = `Booking ${b.id} · ${money(b.total)}`;
+  document.getElementById("proImg").src = b.pro.img;
+  document.getElementById("proName").textContent = b.pro.name + " will be assigned";
+  document.getElementById("proSlot").textContent = `${b.pro.role} · ⭐ ${b.pro.rating}`;
+  refreshNavBadge();
+</script>
+</body>
+</html>

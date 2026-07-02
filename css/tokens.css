@@ -1,0 +1,122 @@
+/* ===========================================================
+   HOMIGO — Design Tokens
+   Palette: warm bone canvas, ink charcoal text, vermillion brand,
+   deep pine for trust/success, soft peach tint for surfaces.
+   Type: Fraunces (display, restrained) + Inter (UI/body).
+=========================================================== */
+
+:root {
+  /* Color */
+  --canvas: #FAF7F2;
+  --canvas-alt: #F3E7DE;
+  --surface: #FFFFFF;
+  --ink: #201D1A;
+  --ink-soft: #756E68;
+  --ink-faint: #A79F97;
+  --line: #E8E0D6;
+  --line-strong: #D8CEC1;
+
+  --brand: #E8492C;
+  --brand-dark: #C63A21;
+  --brand-tint: #FCE4DD;
+
+  --pine: #2C5C4C;
+  --pine-tint: #E3EEE8;
+  --pine-dark: #1E4436;
+
+  --gold: #C98A2C;
+  --gold-tint: #F6EBD8;
+
+  --danger: #C1352B;
+  --danger-tint: #FBE5E2;
+
+  /* Type */
+  --font-display: 'Fraunces', Georgia, serif;
+  --font-body: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+
+  /* Radius */
+  --r-sm: 10px;
+  --r-md: 16px;
+  --r-lg: 22px;
+  --r-pill: 999px;
+
+  /* Shadow */
+  --shadow-card: 0 2px 14px rgba(32, 29, 26, 0.06);
+  --shadow-float: 0 10px 30px rgba(32, 29, 26, 0.16);
+
+  /* Layout */
+  --frame-w: 400px;
+}
+
+* { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  padding: 0;
+  background: #EDE7DD;
+  font-family: var(--font-body);
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+}
+img { max-width: 100%; display: block; }
+a { text-decoration: none; color: inherit; }
+button { font-family: inherit; cursor: pointer; }
+input, textarea, select { font-family: inherit; }
+
+::-webkit-scrollbar { width: 0; height: 0; }
+
+.eyebrow {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--brand);
+}
+
+.h-display {
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+
+.btn {
+  border: none;
+  border-radius: var(--r-pill);
+  font-weight: 600;
+  font-size: 15px;
+  padding: 14px 22px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: transform .15s ease, box-shadow .15s ease, opacity .15s ease;
+}
+.btn:active { transform: scale(0.97); }
+.btn-primary { background: var(--brand); color: #fff; }
+.btn-primary:hover { background: var(--brand-dark); }
+.btn-ghost { background: var(--surface); color: var(--ink); border: 1px solid var(--line-strong); }
+.btn-block { width: 100%; }
+.btn-sm { padding: 9px 16px; font-size: 13px; }
+
+.pill-tag {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: var(--r-pill);
+  background: var(--pine-tint);
+  color: var(--pine-dark);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.skeleton-ph {
+  background: linear-gradient(90deg, var(--canvas-alt) 25%, #ECD9CB 37%, var(--canvas-alt) 63%);
+  background-size: 400% 100%;
+  animation: shimmer 1.4s ease infinite;
+}
+@keyframes shimmer { 0% { background-position: 100% 50%; } 100% { background-position: 0 50%; } }
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; }
+}

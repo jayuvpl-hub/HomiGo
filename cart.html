@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Homigo — Cart</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<style>
+  .cart-item { display:flex; gap:12px; padding:14px 0; border-bottom:1px solid var(--line); }
+  .cart-item img { width:64px;height:64px;border-radius:var(--r-sm);object-fit:cover;flex-shrink:0; }
+  .cart-item .ci-body { flex:1; min-width:0; }
+  .cart-item .ci-top { display:flex; justify-content:space-between; align-items:flex-start; gap:8px; }
+  .cart-item .ci-name { font-weight:700; font-size:14px; }
+  .cart-item .ci-price { font-weight:700; font-size:14px; white-space:nowrap; }
+  .slot-chip {
+    margin-top:8px; display:inline-flex; align-items:center; gap:6px;
+    border:1px dashed var(--line-strong); border-radius:var(--r-pill);
+    padding:6px 12px; font-size:12px; font-weight:600; color:var(--ink-soft);
+  }
+  .slot-chip.filled { border-style:solid; border-color:var(--pine); color:var(--pine-dark); background:var(--pine-tint); }
+  .remove-x { font-size:12px; color:var(--ink-faint); font-weight:700; }
+  .addr-card { display:flex; gap:10px; align-items:flex-start; }
+  .addr-card .ic { font-size:18px; }
+  .addr-card .txt { flex:1; font-size:13px; line-height:1.4; }
+  .addr-card .txt b { display:block; font-size:13.5px; margin-bottom:2px; }
+  .row-line { display:flex; justify-content:space-between; font-size:13.5px; padding:6px 0; color:var(--ink-soft); }
+  .row-line.total { color:var(--ink); font-weight:800; font-size:15px; border-top:1px solid var(--line); margin-top:6px; padding-top:12px; }
+  .coupon-row { display:flex; gap:8px; }
+  .coupon-row input { flex:1; border:1px solid var(--line-strong); border-radius: var(--r-pill); padding:11px 16px; font-size:13px; background:var(--surface); }
+
+  .sheet-backdrop { position:absolute; inset:0; background:rgba(20,17,14,.45); z-index:80; opacity:0; pointer-events:none; transition:opacity .2s ease; }
+  .sheet-backdrop.show { opacity:1; pointer-events:auto; }
+  .sheet {
+    position:absolute; left:0; right:0; bottom:0; background:var(--surface);
+    border-radius: 26px 26px 0 0; padding:18px 18px calc(20px + env(safe-area-inset-bottom));
+    transform: translateY(100%); transition: transform .25s ease; z-index:90; max-height: 78%; overflow-y:auto;
+  }
+  .sheet.show { transform: translateY(0); }
+  .sheet h4 { font-family:var(--font-display); font-size:17px; margin:2px 0 14px; }
+  .date-row { display:flex; gap:8px; overflow-x:auto; padding-bottom:6px; margin-bottom:16px; }
+  .date-chip { flex-shrink:0; text-align:center; padding:10px 14px; border-radius:14px; border:1px solid var(--line-strong); font-size:12px; font-weight:700; }
+  .date-chip .d { font-size:15px; }
+  .date-chip.active { background:var(--ink); color:#fff; border-color:var(--ink); }
+  .time-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:9px; }
+  .time-chip { text-align:center; padding:10px 6px; border-radius:12px; border:1px solid var(--line-strong); font-size:12.5px; font-weight:600; }
+  .time-chip.active { background:var(--brand); border-color:var(--brand); color:#fff; }
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="frame">
+    <div class="screen" id="screen">
+      <div class="statusbar"><span>9:41</span><span>●●●● 5G 100%</span></div>
+      <div class="page">
+        <div class="inner-head">
+          <a href="index.html" class="back-btn">←</a>
+          <h1>Your cart</h1>
+        </div>
+        <div id="cartBody"></div>
+      </div>
+
+      <div class="sticky-footer" id="footer"></div>
+
+      <div class="sheet-backdrop" id="backdrop"></div>
+      <div class="sheet" id="slotSheet">
+        <h4 id="sheetTitle">Choose a slot</h4>
+        <div class="date-row" id="dateRow"></div>
+        <div class="time-grid" id="timeGrid"></div>
+        <button class="btn btn-primary btn-block" style="margin-top:18px" id="confirmSlot">Confirm slot</button>
+      </div>
+
+      <nav class="bottom-nav">
+        <a class="nav-item" href="index.html"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5 12 3l9 6.5V20a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9.5z"/><path d="M9 21V12h6v9"/></svg></span>Home</a>
+       
+        <a class="nav-item" href="bookings.html"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 11h18"/></svg></span>Bookings</a>
+        <a class="nav-item active" href="cart.html" style="position:relative"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h12l-1.2 12H7.2L6 7z"/><path d="M9 7V5a3 3 0 0 1 6 0v2"/></svg></span>Cart
+          <span class="badge nav-cart-badge" style="display:none">0</span>
+        </a>
+        <a class="nav-item" href="profile.html"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M5 20a7 7 0 0 1 14 0"/></svg></span>Profile</a>
+      </nav>
+    </div>
+  </div>
+</div>
+
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+<script>
+  const cartBody = document.getElementById("cartBody");
+  const footer = document.getElementById("footer");
+  let appliedCoupon = null;
+  let activeSlotFor = null;
+  let pickedDate = 0, pickedTime = null;
+
+  const DAYS = (() => {
+    const arr = [];
+    const names = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+    const today = new Date();
+    for (let i=0;i<6;i++) {
+      const d = new Date(today); d.setDate(today.getDate()+i);
+      arr.push({ label: i===0?"Today":i===1?"Tomorrow":names[d.getDay()], date: d.getDate(), key: d.toDateString() });
+    }
+    return arr;
+  })();
+
+  function render() {
+    const items = Cart.get();
+    if (items.length === 0) {
+      cartBody.innerHTML = `<div class="empty-state"><div class="ic">🛍️</div><h4>Your cart is empty</h4><p>Explore services and add a few to get started.</p><a class="btn btn-primary" href="index.html">Browse services</a></div>`;
+      footer.style.display = "none";
+      refreshNavBadge();
+      return;
+    }
+    footer.style.display = "block";
+
+    const rows = items.map(it => {
+      const s = findService(it.serviceId);
+      if (!s) return "";
+      return `
+      <div class="cart-item" data-id="${s.id}">
+        <img src="${s.img}" alt="${s.name}">
+        <div class="ci-body">
+          <div class="ci-top">
+            <div class="ci-name">${s.name}</div>
+            <div class="ci-price">${money(s.price * it.qty)}</div>
+          </div>
+          <div style="font-size:11.5px;color:var(--ink-soft)">${s.duration} · ${s.group}</div>
+          <div style="display:flex;align-items:center;gap:10px;margin-top:8px;">
+            <div class="qty-stepper" style="padding:4px 8px;"><button data-dec="${s.id}">−</button><span class="n">${it.qty}</span><button data-inc="${s.id}">+</button></div>
+            <span class="remove-x" data-remove="${s.id}">Remove</span>
+          </div>
+          <div class="slot-chip ${it.slot ? "filled" : ""}" data-slot="${s.id}">
+            ${it.slot ? `📅 ${it.slot.date} · ${it.slot.time}` : "🕐 Select a time slot"}
+          </div>
+        </div>
+      </div>`;
+    }).join("");
+
+    const subtotal = Cart.total();
+    const discount = appliedCoupon ? Math.min(Math.round(subtotal * (appliedCoupon.code === "SALON20" ? 0.2 : 0)) || (appliedCoupon.code === "HOMIGO100" ? 100 : 0), appliedCoupon.code === "SALON20" ? 300 : 100) : 0;
+    const visitFee = 49;
+    const total = subtotal - discount + visitFee;
+
+    cartBody.innerHTML = `
+      <div class="card addr-card" style="margin-bottom:18px;">
+        <div class="ic">📍</div>
+        <div class="txt"><b>Home</b>Flat 302, Palm Residency, Nayapalli, Bhubaneswar, 751012</div>
+        <a href="profile.html" class="btn btn-ghost btn-sm">Change</a>
+      </div>
+
+      ${rows}
+
+      <div class="section-head" style="margin-top:20px"><h3>Apply coupon</h3></div>
+      <div class="coupon-row">
+        <input id="couponInput" placeholder="Enter coupon code" value="${appliedCoupon ? appliedCoupon.code : ""}">
+        <button class="btn btn-ghost btn-sm" id="applyCoupon">${appliedCoupon ? "Remove" : "Apply"}</button>
+      </div>
+      <div style="font-size:11.5px;color:var(--ink-soft);margin-top:8px;">Try <b>HOMIGO100</b> or <b>SALON20</b></div>
+
+      <div class="card" style="margin-top:20px;">
+        <div style="font-weight:700;font-size:14px;margin-bottom:6px;">Bill details</div>
+        <div class="row-line"><span>Item total</span><span>${money(subtotal)}</span></div>
+        <div class="row-line"><span>Visit &amp; convenience fee</span><span>${money(visitFee)}</span></div>
+        ${discount ? `<div class="row-line" style="color:var(--pine-dark)"><span>Coupon discount</span><span>−${money(discount)}</span></div>` : ""}
+        <div class="row-line total"><span>To pay</span><span>${money(total)}</span></div>
+      </div>
+    `;
+
+    footer.innerHTML = `
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:14px;">
+        <div>
+          <div style="font-size:11px;color:var(--ink-soft);font-weight:600;">${items.length} service${items.length>1?"s":""}</div>
+          <div style="font-weight:800;font-size:17px;">${money(total)}</div>
+        </div>
+        <button class="btn btn-primary" id="confirmBookingBtn" style="flex:1;max-width:220px;">Confirm booking</button>
+      </div>`;
+
+    bindEvents();
+    refreshNavBadge();
+  }
+
+  function bindEvents() {
+    cartBody.querySelectorAll("[data-inc]").forEach(b => b.onclick = () => { Cart.setQty(b.dataset.inc, Cart.qtyOf(b.dataset.inc)+1); render(); });
+    cartBody.querySelectorAll("[data-dec]").forEach(b => b.onclick = () => { Cart.setQty(b.dataset.dec, Cart.qtyOf(b.dataset.dec)-1); render(); });
+    cartBody.querySelectorAll("[data-remove]").forEach(b => b.onclick = () => { Cart.remove(b.dataset.remove); toast("Removed from cart"); render(); });
+    cartBody.querySelectorAll("[data-slot]").forEach(b => b.onclick = () => openSheet(b.dataset.slot));
+    const applyBtn = document.getElementById("applyCoupon");
+    if (applyBtn) applyBtn.onclick = () => {
+      if (appliedCoupon) { appliedCoupon = null; render(); return; }
+      const code = document.getElementById("couponInput").value.trim().toUpperCase();
+      const found = COUPONS.find(c => c.code === code);
+      if (!found) { toast("Invalid coupon code"); return; }
+      if (Cart.total() < found.min) { toast(`Minimum order ${money(found.min)} required`); return; }
+      appliedCoupon = found;
+      toast("Coupon applied");
+      render();
+    };
+    const confirmBtn = document.getElementById("confirmBookingBtn");
+    if (confirmBtn) confirmBtn.onclick = () => {
+      const items = Cart.get();
+      const missing = items.some(i => !i.slot);
+      if (missing) { toast("Please select a slot for every service"); return; }
+      const booking = {
+        id: "HMG-" + Math.floor(20000 + Math.random()*9000),
+        status: "upcoming",
+        items: items.map(i => ({ serviceId: i.serviceId, qty: i.qty })),
+        date: items[0].slot.date, time: items[0].slot.time,
+        pro: PROFESSIONALS[Math.floor(Math.random()*PROFESSIONALS.length)],
+        total: Cart.total() + 49 - (appliedCoupon ? 100 : 0),
+        step: 1,
+        address: "Flat 302, Palm Residency, Bhubaneswar"
+      };
+      Bookings.add(booking);
+      Cart.clear();
+      location.href = `confirmation.html?id=${booking.id}`;
+    };
+  }
+
+  function openSheet(serviceId) {
+    activeSlotFor = serviceId;
+    const s = findService(serviceId);
+    document.getElementById("sheetTitle").textContent = "Choose a slot for " + s.name;
+    pickedDate = 0; pickedTime = null;
+    const dateRow = document.getElementById("dateRow");
+    dateRow.innerHTML = DAYS.map((d,i) => `<div class="date-chip ${i===0?"active":""}" data-day="${i}"><div>${d.label}</div><div class="d">${d.date}</div></div>`).join("");
+    const timeGrid = document.getElementById("timeGrid");
+    timeGrid.innerHTML = TIME_SLOTS.map(t => `<div class="time-chip" data-time="${t}">${t}</div>`).join("");
+    dateRow.querySelectorAll(".date-chip").forEach(c => c.onclick = () => {
+      dateRow.querySelectorAll(".date-chip").forEach(x=>x.classList.remove("active"));
+      c.classList.add("active"); pickedDate = +c.dataset.day;
+    });
+    timeGrid.querySelectorAll(".time-chip").forEach(c => c.onclick = () => {
+      timeGrid.querySelectorAll(".time-chip").forEach(x=>x.classList.remove("active"));
+      c.classList.add("active"); pickedTime = c.dataset.time;
+    });
+    document.getElementById("backdrop").classList.add("show");
+    document.getElementById("slotSheet").classList.add("show");
+  }
+  function closeSheet() {
+    document.getElementById("backdrop").classList.remove("show");
+    document.getElementById("slotSheet").classList.remove("show");
+  }
+  document.getElementById("backdrop").onclick = closeSheet;
+  document.getElementById("confirmSlot").onclick = () => {
+    if (!pickedTime) { toast("Pick a time slot"); return; }
+    Cart.setSlot(activeSlotFor, { date: DAYS[pickedDate].label, time: pickedTime });
+    closeSheet();
+    render();
+  };
+
+  render();
+</script>
+</body>
+</html>

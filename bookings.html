@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Homigo — My Bookings</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<style>
+  .tab-row { display:flex; gap:8px; margin-bottom:18px; }
+  .tab { flex:1; text-align:center; padding:10px; border-radius:12px; font-size:12.5px; font-weight:700; color:var(--ink-soft); background:var(--surface); border:1px solid var(--line); }
+  .tab.active { background:var(--ink); color:#fff; border-color:var(--ink); }
+  .bk-card { padding:14px; margin-bottom:12px; }
+  .bk-top { display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:8px; }
+  .bk-services { font-weight:700; font-size:14px; }
+  .bk-sub { font-size:12px; color:var(--ink-soft); margin-top:2px; }
+  .status-badge { font-size:10.5px; font-weight:800; padding:4px 10px; border-radius:var(--r-pill); text-transform:uppercase; letter-spacing:.04em; }
+  .status-upcoming { background:var(--gold-tint); color:#8A5A12; }
+  .status-completed { background:var(--pine-tint); color:var(--pine-dark); }
+  .status-cancelled { background:var(--danger-tint); color:var(--danger); }
+  .bk-foot { display:flex; justify-content:space-between; align-items:center; margin-top:10px; padding-top:10px; border-top:1px dashed var(--line); font-size:12.5px; }
+
+  .sheet-backdrop { position:absolute; inset:0; background:rgba(20,17,14,.45); z-index:80; opacity:0; pointer-events:none; transition:opacity .2s ease; }
+  .sheet-backdrop.show { opacity:1; pointer-events:auto; }
+  .sheet {
+    position:absolute; left:0; right:0; bottom:0; background:var(--surface);
+    border-radius: 26px 26px 0 0; padding:20px 20px calc(20px + env(safe-area-inset-bottom));
+    transform: translateY(100%); transition: transform .25s ease; z-index:90; max-height: 84%; overflow-y:auto;
+  }
+  .sheet.show { transform: translateY(0); }
+  .stepper { margin: 18px 0 20px; }
+  .step { display:flex; gap:12px; position:relative; padding-bottom:22px; }
+  .step:last-child { padding-bottom:0; }
+  .step .dot { width:22px; height:22px; border-radius:50%; background:var(--line); display:flex; align-items:center; justify-content:center; font-size:11px; color:#fff; flex-shrink:0; z-index:2; }
+  .step.done .dot { background:var(--pine); }
+  .step.now .dot { background:var(--brand); }
+  .step:not(:last-child)::before { content:''; position:absolute; left:10px; top:22px; width:2px; height:100%; background:var(--line); }
+  .step.done:not(:last-child)::before { background:var(--pine); }
+  .step .txt b { font-size:13.5px; display:block; }
+  .step .txt span { font-size:11.5px; color:var(--ink-soft); }
+  .pro-row { display:flex; align-items:center; gap:12px; padding:14px; background:var(--canvas-alt); border-radius:var(--r-md); margin-bottom:16px; }
+  .pro-row img { width:46px;height:46px;border-radius:50%;object-fit:cover; }
+  .pro-row .actions { margin-left:auto; display:flex; gap:8px; }
+  .icon-round { width:38px;height:38px;border-radius:50%;background:var(--surface);border:1px solid var(--line);display:flex;align-items:center;justify-content:center; }
+  .stars { display:flex; gap:6px; font-size:26px; justify-content:center; margin:14px 0; cursor:default; }
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="frame">
+    <div class="screen" id="screen">
+      <div class="statusbar"><span>9:41</span><span>●●●● 5G 100%</span></div>
+      <div class="page">
+        <div class="inner-head" style="position:static;"><h1>My bookings</h1></div>
+        <div class="tab-row" id="tabRow">
+          <div class="tab active" data-tab="upcoming">Upcoming</div>
+          <div class="tab" data-tab="completed">Completed</div>
+          <div class="tab" data-tab="cancelled">Cancelled</div>
+        </div>
+        <div id="list"></div>
+      </div>
+
+      <nav class="bottom-nav">
+        <a class="nav-item" href="index.html"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5 12 3l9 6.5V20a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9.5z"/><path d="M9 21V12h6v9"/></svg></span>Home</a>
+        
+        <a class="nav-item active" href="bookings.html"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 11h18"/></svg></span>Bookings</a>
+        <a class="nav-item" href="cart.html" style="position:relative"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h12l-1.2 12H7.2L6 7z"/><path d="M9 7V5a3 3 0 0 1 6 0v2"/></svg></span>Cart
+          <span class="badge nav-cart-badge" style="display:none">0</span>
+        </a>
+        <a class="nav-item" href="profile.html"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M5 20a7 7 0 0 1 14 0"/></svg></span>Profile</a>
+      </nav>
+
+      <div class="sheet-backdrop" id="backdrop"></div>
+      <div class="sheet" id="detailSheet"></div>
+    </div>
+  </div>
+</div>
+
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+<script>
+  let tab = "upcoming";
+  const list = document.getElementById("list");
+  const STEPS = ["Booked", "Professional assigned", "On the way", "Service in progress", "Completed"];
+
+  function itemNames(b) {
+    return b.items.map(i => findService(i.serviceId)?.name).filter(Boolean).join(", ");
+  }
+
+  function render() {
+    const all = Bookings.get().filter(b => b.status === tab);
+    if (all.length === 0) {
+      list.innerHTML = `<div class="empty-state"><div class="ic">🗓️</div><h4>No ${tab} bookings</h4><p>${tab === "upcoming" ? "Book a service to see it here." : "Nothing to show yet."}</p></div>`;
+      return;
+    }
+    list.innerHTML = all.map(b => `
+      <div class="card bk-card" data-open="${b.id}">
+        <div class="bk-top">
+          <div>
+            <div class="bk-services">${itemNames(b)}</div>
+            <div class="bk-sub">${b.id} · ${b.date}, ${b.time}</div>
+          </div>
+          <span class="status-badge status-${b.status}">${b.status}</span>
+        </div>
+        <div class="bk-foot">
+          <span>👤 ${b.pro.name}</span>
+          <span style="font-weight:800;">${money(b.total)}</span>
+        </div>
+      </div>`).join("");
+    list.querySelectorAll("[data-open]").forEach(el => el.onclick = () => openDetail(el.dataset.open));
+  }
+
+  document.getElementById("tabRow").addEventListener("click", e => {
+    const t = e.target.closest(".tab"); if (!t) return;
+    document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));
+    t.classList.add("active"); tab = t.dataset.tab; render();
+  });
+
+  function openDetail(id) {
+    const b = Bookings.get().find(x => x.id === id);
+    if (!b) return;
+    const sheet = document.getElementById("detailSheet");
+    const stepIdx = b.status === "cancelled" ? -1 : b.status === "completed" ? 4 : b.step;
+    sheet.innerHTML = `
+      <div style="width:40px;height:4px;background:var(--line);border-radius:2px;margin:0 auto 16px;"></div>
+      <h4 style="font-family:var(--font-display);font-size:17px;margin:0 0 2px;">${itemNames(b)}</h4>
+      <div style="font-size:12px;color:var(--ink-soft);margin-bottom:16px;">${b.id} · ${b.date}, ${b.time}</div>
+
+      <div class="pro-row">
+        <img src="${b.pro.img}">
+        <div><b style="font-size:13.5px;">${b.pro.name}</b><div style="font-size:11.5px;color:var(--ink-soft)">${b.pro.role} · ⭐ ${b.pro.rating}</div></div>
+        <div class="actions">
+          <div class="icon-round" data-toast="Calling ${b.pro.name}…">📞</div>
+          <div class="icon-round" data-toast="Opening chat…">💬</div>
+        </div>
+      </div>
+
+      ${b.status === "cancelled" ? `
+        <div class="empty-state" style="padding:20px;">
+          <div class="ic">✕</div><h4>Booking cancelled</h4><p>You can book this service again anytime.</p>
+        </div>` : `
+      <div class="stepper">
+        ${STEPS.map((s,i) => `
+          <div class="step ${i < stepIdx ? "done" : i === stepIdx ? "now" : ""}">
+            <div class="dot">${i < stepIdx ? "✓" : ""}</div>
+            <div class="txt"><b>${s}</b><span>${i===0?"Order placed": i===1?"Matched with a verified pro": i===2?"On the way to your address": i===3?"Work is underway": "Marked complete"}</span></div>
+          </div>`).join("")}
+      </div>`}
+
+      ${b.status === "completed" ? `
+        <div style="text-align:center;padding:6px 0 4px;">
+          <div style="font-weight:700;font-size:13.5px;">Rate your experience</div>
+          <div class="stars">${"☆☆☆☆☆".split("").map((s,i)=>`<span data-star="${i+1}">☆</span>`).join("")}</div>
+        </div>
+        <button class="btn btn-primary btn-block" data-toast="Thanks for your feedback!">Submit review</button>
+      ` : b.status === "upcoming" ? `
+        <div style="display:flex;gap:10px;">
+          <button class="btn btn-ghost" style="flex:1;" data-toast="Reschedule request sent">Reschedule</button>
+          <button class="btn btn-ghost" style="flex:1;color:var(--danger);border-color:var(--danger-tint);" data-cancel="${b.id}">Cancel</button>
+        </div>
+      ` : ""}
+    `;
+    sheet.querySelectorAll("[data-toast]").forEach(el => el.onclick = () => toast(el.dataset.toast));
+    sheet.querySelectorAll("[data-star]").forEach(el => el.onclick = () => {
+      const n = +el.dataset.star;
+      sheet.querySelectorAll("[data-star]").forEach((s,i)=> s.textContent = i < n ? "★" : "☆");
+    });
+    const cancelBtn = sheet.querySelector("[data-cancel]");
+    if (cancelBtn) cancelBtn.onclick = () => {
+      const items = Bookings.get().map(x => x.id === id ? { ...x, status: "cancelled" } : x);
+      Bookings.save(items);
+      closeSheet(); render(); toast("Booking cancelled");
+    };
+    document.getElementById("backdrop").classList.add("show");
+    sheet.classList.add("show");
+  }
+  function closeSheet() {
+    document.getElementById("backdrop").classList.remove("show");
+    document.getElementById("detailSheet").classList.remove("show");
+  }
+  document.getElementById("backdrop").onclick = closeSheet;
+
+  render();
+  refreshNavBadge();
+
+  // Deep-link support: bookings.html?id=HMG-xxxx opens detail directly
+  const openId = new URLSearchParams(location.search).get("id");
+  if (openId) { const b = Bookings.get().find(x=>x.id===openId); if (b) { tab=b.status; document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("active", t.dataset.tab===tab)); render(); openDetail(openId); } }
+</script>
+</body>
+</html>

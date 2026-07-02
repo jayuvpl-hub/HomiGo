@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Homigo — Category</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="stage">
+  <div class="frame">
+    <div class="screen" id="screen">
+      <div class="statusbar"><span>9:41</span><span>●●●● 5G 100%</span></div>
+
+      <div class="page">
+        <div class="inner-head">
+          <a href="index.html" class="back-btn">←</a>
+          <h1 id="catTitle">Category</h1>
+        </div>
+
+        <div class="chip-row" id="chipRow"></div>
+        <div id="listWrap"></div>
+      </div>
+
+      <div class="cart-float" style="display:none">
+        <div class="info"><span class="fcount">0 services</span><b class="ftotal">₹0</b></div>
+        <a href="cart.html" class="go">View cart →</a>
+      </div>
+
+      <nav class="bottom-nav">
+        <a class="nav-item" href="index.html"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5 12 3l9 6.5V20a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9.5z"/><path d="M9 21V12h6v9"/></svg></span>Home</a>
+        <a class="nav-item" href="cart.html" style="position:relative"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h12l-1.2 12H7.2L6 7z"/><path d="M9 7V5a3 3 0 0 1 6 0v2"/></svg></span>Cart
+          <span class="badge nav-cart-badge" style="display:none">0</span>
+        </a>
+        <a class="nav-item" href="bookings.html"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 11h18"/></svg></span>Bookings</a>
+        <a class="nav-item" href="profile.html"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M5 20a7 7 0 0 1 14 0"/></svg></span>Profile</a>
+      </nav>
+    </div>
+  </div>
+</div>
+
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+<script>
+  const params = new URLSearchParams(location.search);
+  const catId = params.get("cat") || "salon";
+  const chipRow = document.getElementById("chipRow");
+  const listWrap = document.getElementById("listWrap");
+  const catTitle = document.getElementById("catTitle");
+
+  function renderService(s) {
+    const qty = Cart.qtyOf(s.id);
+    return `
+      <div class="svc-card" data-id="${s.id}">
+        <a class="thumb" href="service-detail.html?id=${s.id}"><img src="${s.img}" alt="${s.name}"></a>
+        <div class="info">
+          <a href="service-detail.html?id=${s.id}"><div class="name">${s.name}</div></a>
+          <div class="rating"><span class="star">⭐</span> ${s.rating} · ${s.bookings} bookings · ${s.duration}</div>
+          <div class="desc">${s.desc}</div>
+          <div class="foot">
+            <div class="price">${s.oldPrice ? `<span class="old">${money(s.oldPrice)}</span>` : ""}${money(s.price)}</div>
+            <div class="cta-slot">${qty > 0 ? qtyHtml(qty) : `<button class="add-btn" data-add="${s.id}">+ Add</button>`}</div>
+          </div>
+        </div>
+      </div>`;
+  }
+  function qtyHtml(qty) {
+    return `<div class="qty-stepper"><button data-dec>−</button><span class="n">${qty}</span><button data-inc>+</button></div>`;
+  }
+
+  function renderGroup(title, services) {
+    return `<div class="section-head" style="margin-top:22px"><h3>${title}</h3></div>` +
+      services.map(renderService).join("");
+  }
+
+  function build() {
+    if (catId === "salon") {
+      catTitle.textContent = "Women's Salon & Beauty";
+      chipRow.innerHTML = SALON_TREE.map((g, i) =>
+        `<a class="chip ${i === 0 ? "active" : ""}" href="#g-${g.id}" data-chip="${g.id}">${g.name}</a>`).join("");
+      listWrap.innerHTML = SALON_TREE.map(g => `<div id="g-${g.id}">${renderGroup(g.name, g.services)}</div>`).join("");
+    } else {
+      const cat = OTHER_CATEGORIES[catId];
+      catTitle.textContent = cat ? cat.name : "Services";
+      chipRow.innerHTML = "";
+      listWrap.innerHTML = cat ? renderGroup(cat.name, cat.services) : `
+        <div class="empty-state"><div class="ic">🛠️</div><h4>Coming soon to your city</h4><p>We're onboarding professionals for this service.</p></div>`;
+    }
+    bindQtyButtons();
+    refreshNavBadge();
+  }
+
+  function bindQtyButtons() {
+    listWrap.querySelectorAll("[data-add]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        Cart.add(btn.dataset.add);
+        toast("Added to cart");
+        rerenderCard(btn.dataset.add);
+        refreshNavBadge();
+      });
+    });
+    listWrap.querySelectorAll("[data-inc]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const id = btn.closest(".svc-card").dataset.id;
+        Cart.setQty(id, Cart.qtyOf(id) + 1);
+        rerenderCard(id);
+        refreshNavBadge();
+      });
+    });
+    listWrap.querySelectorAll("[data-dec]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const id = btn.closest(".svc-card").dataset.id;
+        Cart.setQty(id, Cart.qtyOf(id) - 1);
+        rerenderCard(id);
+        refreshNavBadge();
+      });
+    });
+  }
+  function rerenderCard(id) {
+    const card = listWrap.querySelector(`.svc-card[data-id="${id}"] .cta-slot`);
+    const qty = Cart.qtyOf(id);
+    card.innerHTML = qty > 0 ? qtyHtml(qty) : `<button class="add-btn" data-add="${id}">+ Add</button>`;
+    bindQtyButtons();
+  }
+
+  chipRow?.addEventListener("click", e => {
+    const chip = e.target.closest("[data-chip]");
+    if (!chip) return;
+    chipRow.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
+    chip.classList.add("active");
+  });
+
+  build();
+</script>
+</body>
+</html>

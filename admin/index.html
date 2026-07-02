@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Homigo Admin — Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="admin.css">
+</head>
+<body>
+<div class="admin-shell">
+  <aside class="sidebar">
+    <div class="brand"><div class="mark">H</div><div><b>Homigo</b><span>Admin</span></div></div>
+    <a class="side-link active" href="index.html"><span class="ic">📊</span>Dashboard</a>
+    <a class="side-link" href="bookings.html"><span class="ic">🗓️</span>Bookings</a>
+    <a class="side-link" href="services.html"><span class="ic">🧾</span>Services &amp; Categories</a>
+    <a class="side-link" href="professionals.html"><span class="ic">🧑‍🔧</span>Professionals</a>
+    <a class="side-link" href="coupons.html"><span class="ic">🎟️</span>Coupons</a>
+    <a class="side-link" href="../index.html"><span class="ic">↩️</span>Back to customer app</a>
+    <div class="side-foot">
+      <div class="who"><img src="https://images.unsplash.com/photo-1580489944761-15a19d654956?w=100&q=60&auto=format&fit=crop"><div><div class="n">Ops Admin</div><div class="r">admin@homigo.app</div></div></div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="admin-topbar">
+      <div><h1>Good morning, Admin</h1><div class="sub">Here's what's happening across Homigo today, 02 Jul 2026.</div></div>
+      <div class="admin-search">🔍 Search bookings, professionals…</div>
+    </div>
+
+    <div class="stat-grid">
+      <div class="stat-card"><div class="lbl">Today's bookings</div><div class="val">184</div><div class="delta up">▲ 12.4% vs yesterday</div></div>
+      <div class="stat-card"><div class="lbl">Revenue (today)</div><div class="val">₹1.62L</div><div class="delta up">▲ 8.1%</div></div>
+      <div class="stat-card"><div class="lbl">Active professionals</div><div class="val">312</div><div class="delta up">▲ 5 new</div></div>
+      <div class="stat-card"><div class="lbl">New customers</div><div class="val">47</div><div class="delta up">▲ 3.2%</div></div>
+      <div class="stat-card"><div class="lbl">Cancellation rate</div><div class="val">3.8%</div><div class="delta down">▼ 0.6%</div></div>
+    </div>
+
+    <div class="grid-2">
+      <div class="panel">
+        <div class="panel-head"><h3>Revenue — last 7 days</h3><a href="#">View report</a></div>
+        <div class="bars" id="revBars"></div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><h3>Bookings by category</h3></div>
+        <div class="donut-wrap">
+          <div class="donut" id="donut"></div>
+          <div class="legend" id="legend"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="panel">
+        <div class="panel-head"><h3>Recent bookings</h3><a href="bookings.html">View all</a></div>
+        <table class="data-table">
+          <thead><tr><th>Customer</th><th>Service</th><th>Status</th><th>Amount</th></tr></thead>
+          <tbody id="recentBody"></tbody>
+        </table>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><h3>Alerts</h3><span style="font-size:11px;color:var(--ink-soft);">4 pending</span></div>
+        <div id="alerts"></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head"><h3>City-wise performance</h3></div>
+      <table class="data-table">
+        <thead><tr><th>City</th><th>Bookings</th><th>Revenue</th><th>SLA compliance</th></tr></thead>
+        <tbody>
+          <tr><td>Bhubaneswar</td><td>118</td><td>₹98,200</td><td style="width:200px;"><div class="progress-track"><div class="progress-fill" style="width:94%"></div></div></td></tr>
+          <tr><td>Cuttack</td><td>34</td><td>₹31,400</td><td><div class="progress-track"><div class="progress-fill" style="width:88%"></div></div></td></tr>
+          <tr><td>Puri</td><td>19</td><td>₹18,900</td><td><div class="progress-track"><div class="progress-fill" style="width:91%"></div></div></td></tr>
+          <tr><td>Rourkela</td><td>13</td><td>₹13,700</td><td><div class="progress-track"><div class="progress-fill" style="width:79%"></div></div></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </main>
+</div>
+
+<script src="../js/data.js"></script>
+<script src="../js/app.js"></script>
+<script src="admin-data.js"></script>
+<script>
+  const revBars = document.getElementById("revBars");
+  const max = Math.max(...REVENUE_7D.map(r => r.v));
+  revBars.innerHTML = REVENUE_7D.map(r => `
+    <div class="bar-col"><div class="bar" style="height:${Math.round(r.v/max*100)}%"></div><span>${r.d}</span></div>`).join("");
+
+  const donut = document.getElementById("donut");
+  let acc = 0;
+  const stops = CATEGORY_SPLIT.map(c => { const s = acc; acc += c.pct; return `${c.color} ${s}% ${acc}%`; }).join(", ");
+  donut.style.background = `conic-gradient(${stops})`;
+  donut.style.position = "relative";
+  document.getElementById("legend").innerHTML = CATEGORY_SPLIT.map(c => `
+    <div class="li"><span class="sw" style="background:${c.color}"></span>${c.name}<b>${c.pct}%</b></div>`).join("");
+
+  document.getElementById("recentBody").innerHTML = ADMIN_BOOKINGS.slice(0,5).map(b => `
+    <tr>
+      <td><div class="cell-user"><img src="${b.avatar}"><div><div class="n">${b.customer}</div><div class="m">${b.city}</div></div></div></td>
+      <td>${b.service}</td>
+      <td><span class="badge-status badge-${b.status}">${b.status}</span></td>
+      <td>${money(b.amount)}</td>
+    </tr>`).join("");
+
+  document.getElementById("alerts").innerHTML = ADMIN_ALERTS.map(a => `
+    <div class="alert-item"><div class="ic">${a.ic}</div><div><div>${a.text}</div><div style="color:var(--ink-faint);font-size:11px;margin-top:2px;">${a.time}</div></div></div>`).join("");
+</script>
+</body>
+</html>

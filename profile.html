@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Homigo — Profile</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<style>
+  .profile-head { display:flex; align-items:center; gap:14px; padding:8px 0 22px; }
+  .profile-head .av { width:60px;height:60px;border-radius:50%;object-fit:cover; }
+  .profile-head .n { font-weight:800; font-size:17px; }
+  .profile-head .p { font-size:12.5px; color:var(--ink-soft); }
+  .wallet-card { background: linear-gradient(135deg, var(--pine-dark), var(--pine)); color:#fff; border-radius:var(--r-lg); padding:18px; margin-bottom:22px; display:flex; justify-content:space-between; align-items:center; }
+  .wallet-card .lbl { font-size:11.5px; opacity:.8; }
+  .wallet-card .amt { font-size:22px; font-weight:800; margin-top:2px; }
+  .list-row { display:flex; align-items:center; gap:14px; padding:14px 2px; border-bottom:1px solid var(--line); }
+  .list-row .ic { font-size:18px; width:22px; text-align:center; }
+  .list-row .lbl { flex:1; font-size:14px; font-weight:600; }
+  .list-row .chev { color:var(--ink-faint); }
+  .addr-item { display:flex; gap:10px; padding:12px 0; border-bottom:1px solid var(--line); }
+  .addr-item b { font-size:13.5px; display:block; }
+  .addr-item span { font-size:12px; color:var(--ink-soft); }
+  .faq { padding: 12px 0; border-bottom:1px solid var(--line); }
+  .faq summary { font-weight:600; font-size:13.5px; cursor:pointer; list-style:none; display:flex; justify-content:space-between; }
+  .faq summary::-webkit-details-marker { display:none; }
+  .faq p { font-size:12.5px; color:var(--ink-soft); margin:8px 0 0; line-height:1.5; }
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="frame">
+    <div class="screen" id="screen">
+      <div class="statusbar"><span>9:41</span><span>●●●● 5G 100%</span></div>
+      <div class="page">
+        <div class="profile-head">
+          <img class="av" src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=200&q=60&auto=format&fit=crop">
+          <div>
+            <div class="n">Ishita Mohanty</div>
+            <div class="p">+91 98765 43210 · ishita.m@email.com</div>
+          </div>
+        </div>
+
+        <div class="wallet-card">
+          <div><div class="lbl">Homigo Wallet</div><div class="amt">₹350</div></div>
+          <button class="btn btn-sm" style="background:rgba(255,255,255,.18);color:#fff;" data-toast="Coming soon">Add money</button>
+        </div>
+
+        <div class="section-head" style="margin-top:0"><h3>Addresses</h3><a href="#" data-toast="Add address form coming soon">+ Add new</a></div>
+        <div class="addr-item"><div class="ic">🏠</div><div><b>Home</b><span>Flat 302, Palm Residency, Nayapalli, Bhubaneswar, 751012</span></div></div>
+        <div class="addr-item"><div class="ic">💼</div><div><b>Work</b><span>3rd Floor, Infocity Tower, Chandaka Industrial Estate, Bhubaneswar</span></div></div>
+
+        <div class="section-head"><h3>Account</h3></div>
+        <div class="list-row"><div class="ic">👤</div><div class="lbl">Edit profile</div><div class="chev">›</div></div>
+        <div class="list-row"><div class="ic">🎟️</div><div class="lbl">My coupons</div><div class="chev">›</div></div>
+        <div class="list-row"><div class="ic">🔔</div><div class="lbl">Notification preferences</div><div class="chev">›</div></div>
+        <div class="list-row"><div class="ic">🌐</div><div class="lbl">Language — English</div><div class="chev">›</div></div>
+
+        <div class="section-head"><h3>Help &amp; support</h3></div>
+        <details class="faq"><summary>How do I reschedule a booking? <span>+</span></summary><p>Open My Bookings, tap the upcoming service, and choose Reschedule to pick a new slot.</p></details>
+        <details class="faq"><summary>What if I'm not happy with the service? <span>+</span></summary><p>Every booking is covered by a 7-day service warranty — raise a request from the booking detail screen.</p></details>
+        <details class="faq"><summary>How do refunds work? <span>+</span></summary><p>Refunds are credited to your Homigo Wallet instantly, or to your original payment method in 3-5 days.</p></details>
+
+        <a class="btn btn-ghost btn-block" style="margin-top:26px;color:var(--danger);border-color:var(--danger-tint);" data-toast="Logged out (demo)">Log out</a>
+        <a class="btn btn-ghost btn-block" style="margin-top:10px;" href="admin/index.html">Go to Admin</a>
+        <div style="margin-top:8px;font-size:12px;color:var(--ink-soft);text-align:center;">For better experience, open Admin on desktop.</div>
+      </div>
+
+      <nav class="bottom-nav">
+        <a class="nav-item" href="index.html"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5 12 3l9 6.5V20a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9.5z"/><path d="M9 21V12h6v9"/></svg></span>Home</a>
+        
+        <a class="nav-item" href="bookings.html"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 11h18"/></svg></span>Bookings</a>
+        <a class="nav-item" href="cart.html" style="position:relative"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h12l-1.2 12H7.2L6 7z"/><path d="M9 7V5a3 3 0 0 1 6 0v2"/></svg></span>Cart
+          <span class="badge nav-cart-badge" style="display:none">0</span>
+        </a>
+        <a class="nav-item active" href="profile.html"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M5 20a7 7 0 0 1 14 0"/></svg></span>Profile</a>
+      </nav>
+    </div>
+  </div>
+</div>
+
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+<script>
+  document.querySelectorAll("[data-toast]").forEach(el => el.addEventListener("click", (e) => { e.preventDefault(); toast(el.dataset.toast); }));
+  refreshNavBadge();
+</script>
+</body>
+</html>

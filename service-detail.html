@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Homigo — Service</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<style>
+  .detail-img { width: 100%; height: 220px; object-fit: cover; border-radius: var(--r-lg); margin-bottom: 16px; }
+  .stat-row { display:flex; gap: 18px; margin: 10px 0 18px; }
+  .stat-row .stat { font-size:12.5px; color:var(--ink-soft); display:flex; align-items:center; gap:5px; }
+  .review { padding: 14px 0; border-bottom: 1px solid var(--line); }
+  .review:last-child { border-bottom:none; }
+  .review .who { display:flex; align-items:center; gap:8px; font-weight:700; font-size:13px; margin-bottom:4px; }
+  .review .who img { width:26px; height:26px; border-radius:50%; object-fit:cover; }
+  .review p { margin:0; font-size:13px; color: var(--ink-soft); line-height:1.5; }
+  .whats-in { display:flex; flex-direction:column; gap:8px; margin-bottom:8px; }
+  .whats-in li { list-style:none; font-size:13.5px; display:flex; gap:8px; align-items:flex-start; }
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="frame">
+    <div class="screen" id="screen">
+      <div class="statusbar"><span>9:41</span><span>●●●● 5G 100%</span></div>
+      <div class="page">
+        <div class="inner-head">
+          <a href="#" onclick="history.back();return false;" class="back-btn">←</a>
+          <h1>Service details</h1>
+        </div>
+        <div id="content"></div>
+      </div>
+
+      <div class="sticky-footer" id="footer" style="display:flex;align-items:center;justify-content:space-between;gap:14px;">
+        <div>
+          <div style="font-size:11px;color:var(--ink-soft);font-weight:600;">Total</div>
+          <div style="font-weight:800;font-size:17px;" id="footPrice">₹0</div>
+        </div>
+        <button class="btn btn-primary" id="addBtn" style="flex:1;max-width:200px;">Add to cart</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+<script>
+  const id = new URLSearchParams(location.search).get("id") || "s-haircut";
+  const s = findService(id);
+  const content = document.getElementById("content");
+
+  if (!s) {
+    content.innerHTML = `<div class="empty-state"><div class="ic">😕</div><h4>Service not found</h4></div>`;
+  } else {
+    content.innerHTML = `
+      <img class="detail-img" src="${s.img}" alt="${s.name}">
+      <div class="eyebrow">${s.group}</div>
+      <h2 class="h-display" style="font-size:22px;margin:4px 0 0;">${s.name}</h2>
+      <div class="stat-row">
+        <div class="stat">⭐ ${s.rating} rating</div>
+        <div class="stat">🧑‍🤝‍🧑 ${s.bookings} bookings</div>
+        <div class="stat">⏱ ${s.duration}</div>
+      </div>
+      <div class="price" style="font-size:20px;font-weight:800;margin-bottom:16px;">
+        ${s.oldPrice ? `<span class="old">${money(s.oldPrice)}</span>` : ""}${money(s.price)}
+      </div>
+
+      <div class="card" style="margin-bottom:18px;">
+        <div style="font-weight:700;font-size:14px;margin-bottom:10px;">What's included</div>
+        <ul class="whats-in">
+          <li>✅ ${s.desc}</li>
+          <li>✅ Verified, background-checked professional</li>
+          <li>✅ Sanitised tools and single-use accessories</li>
+          <li>✅ 7-day service warranty on the outcome</li>
+        </ul>
+      </div>
+
+      <div class="section-head" style="margin-top:4px"><h3>Reviews</h3></div>
+      <div class="review">
+        <div class="who"><img src="${IMG.avatar2}">Meenakshi P.</div>
+        <p>Professional arrived on time and the finish was exactly what I asked for. Booking took under a minute.</p>
+      </div>
+      <div class="review">
+        <div class="who"><img src="${IMG.avatar3}">Ritika S.</div>
+        <p>Loved that I could see the price upfront — no surprises at checkout like other apps.</p>
+      </div>
+    `;
+    document.getElementById("footPrice").textContent = money(s.price);
+    const addBtn = document.getElementById("addBtn");
+    function syncAddBtn() {
+      const qty = Cart.qtyOf(s.id);
+      addBtn.textContent = qty > 0 ? `In cart · ${qty} — Add another` : "Add to cart";
+    }
+    syncAddBtn();
+    addBtn.addEventListener("click", () => {
+      Cart.add(s.id);
+      toast("Added to cart");
+      syncAddBtn();
+      refreshNavBadge();
+    });
+  }
+  refreshNavBadge();
+</script>
+</body>
+</html>
